@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Study Lab - バーガーキング</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+    background: linear-gradient(135deg, #1A0A00 0%, #3D1A00 40%, #6B2D0E 70%, #CC4A00 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .header {
+    text-align: center;
+    color: white;
+    margin-bottom: 50px;
+  }
+
+  .header h1 {
+    font-size: 56px;
+    margin-bottom: 10px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+
+  .header p {
+    font-size: 18px;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 1px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px 30px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+
+  .card-emoji {
+    font-size: 60px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #1A1A1A;
+    margin-bottom: 12px;
+  }
+
+  .card-subtitle {
+    font-size: 13px;
+    color: #FF8C00;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .card-desc {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    flex-grow: 1;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .tag {
+    background: #FFF3DC;
+    color: #FF8C00;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .button {
+    background: #FF8C00;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.2s;
+    display: inline-block;
+    width: 100%;
+  }
+
+  .button:hover {
+    background: #CC6600;
+  }
+
+  .footer {
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    margin-top: 40px;
+  }
+
+  .footer p {
+    margin-bottom: 10px;
+  }
+
+  .footer a {
+    color: #FFD700;
+    text-decoration: none;
+  }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 40px; }
+    .header p { font-size: 14px; }
+    .cards { gap: 20px; }
+    .card { padding: 30px 20px; }
+    .card-emoji { font-size: 48px; }
+    .card-title { font-size: 20px; }
+  }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 28px; }
+    .cards { grid-template-columns: 1fr; }
+    .card { padding: 24px 18px; }
+    .card-emoji { font-size: 40px; }
+    .card-title { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Business Study Lab</h1>
+    <p>バーガーキング復活の戦略 — 2つの視点</p>
+  </div>
+
+  <div class="cards">
+    <a href="bk-global.html" class="card">
+      <div>
+        <div class="card-emoji">🌍</div>
+        <div class="card-subtitle">GLOBAL STRATEGY</div>
+        <div class="card-title">グローバルBK版</div>
+        <div class="card-desc">Reclaim the Flame戦略、$4億投資、マクドナルドへの挑発キャンペーン、財務回復の全貌</div>
+        <div class="card-tags">
+          <span class="tag">🔥 復活戦略</span>
+          <span class="tag">⚔️ 挑発</span>
+          <span class="tag">📊 データ</span>
+        </div>
+      </div>
+      <div class="button">詳しく見る →</div>
+    </a>
+
+    <a href="bk-japan.html" class="card">
+      <div>
+        <div class="card-emoji">🇯🇵</div>
+        <div class="card-subtitle">JAPAN MARKET</div>
+        <div class="card-title">日本市場版</div>
+        <div class="card-desc">投資ファンド変遷、ロッテの経営戦略、SNS当てつけ戦略、若年層へのリーチ方法</div>
+        <div class="card-tags">
+          <span class="tag">📱 SNS</span>
+          <span class="tag">💼 投資</span>
+          <span class="tag">🎯 戦略</span>
+        </div>
+      </div>
+      <div class="button">詳しく見る →</div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>📲 スマートフォン・タブレット・デスクトップ対応</p>
+    <p>作成：Business Study Lab × Claude Code</p>
+  </div>
+</div>
+
+</body>
+</html>

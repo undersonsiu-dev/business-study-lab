@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Study Lab - バーガーキング日本市場戦略</title>
+<style>
+  :root {
+    --bk-orange: #FF8C00;
+    --bk-red: #CC0000;
+    --bk-yellow: #F5A623;
+    --bk-brown: #6B2D0E;
+    --bk-dark: #1A1A1A;
+    --bk-light: #FFF8F0;
+    --text-dark: #1A1A1A;
+    --text-mid: #444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+    background: #111;
+    color: var(--text-dark);
+  }
+
+  .slide-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide.active { display: flex; }
+
+  .nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,140,0,0.85);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+  }
+  .nav-btn:hover { background: var(--bk-red); transform: translateY(-50%) scale(1.1); }
+  #prev { left: 16px; }
+  #next { right: 16px; }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 18px;
+    right: 24px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    z-index: 100;
+  }
+
+  .slide-dots {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 7px;
+    z-index: 100;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.active { background: var(--bk-orange); transform: scale(1.3); }
+
+  .s-title {
+    background: linear-gradient(135deg, #1A0A00 0%, #3D1A00 40%, #6B2D0E 70%, #CC4A00 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 20px;
+  }
+
+  .s-title-crown { font-size: 70px; margin-bottom: 15px; filter: drop-shadow(0 0 30px rgba(255,140,0,0.6)); animation: pulse 2.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { filter: drop-shadow(0 0 30px rgba(255,140,0,0.6)); } 50% { filter: drop-shadow(0 0 50px rgba(255,140,0,1)); } }
+
+  .s-title-text { font-size: 42px; font-weight: 900; color: white; line-height: 1.1; text-shadow: 0 4px 20px rgba(0,0,0,0.5); margin-bottom: 10px; }
+  .s-title-text span { color: var(--bk-orange); }
+  .s-title-sub { font-size: 16px; color: rgba(255,255,255,0.8); font-weight: 300; letter-spacing: 1px; margin-bottom: 20px; }
+
+  .slide-header {
+    background: linear-gradient(90deg, var(--bk-dark) 0%, #2D1000 100%);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .slide-title-bar {
+    background: var(--bk-orange);
+    padding: 14px 24px;
+    flex-shrink: 0;
+  }
+
+  .slide-title-bar h2 {
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .slide-body {
+    flex: 1;
+    background: var(--bk-light);
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 18px;
+    border-left: 5px solid var(--bk-orange);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 12px;
+  }
+
+  .card h3 { font-size: 12px; color: var(--bk-orange); font-weight: 800; margin-bottom: 6px; letter-spacing: 1px; }
+  .card h4 { font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px; }
+  .card p { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  .timeline {
+    position: relative;
+    padding: 10px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--bk-orange), var(--bk-red));
+    border-radius: 3px;
+  }
+
+  .tl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .tl-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--bk-orange);
+    border: 2px solid white;
+    box-shadow: 0 0 0 3px var(--bk-orange);
+    flex-shrink: 0;
+    margin-top: 3px;
+    z-index: 1;
+  }
+
+  .tl-dot.red { background: var(--bk-red); box-shadow: 0 0 0 3px var(--bk-red); }
+  .tl-dot.green { background: #27AE60; box-shadow: 0 0 0 3px #27AE60; }
+
+  .tl-year {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--bk-orange);
+    min-width: 50px;
+    margin-top: 2px;
+  }
+
+  .tl-content {
+    background: white;
+    border-radius: 10px;
+    padding: 10px 14px;
+    flex: 1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .tl-content h4 { font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 3px; }
+  .tl-content p { font-size: 12px; color: var(--text-mid); line-height: 1.5; }
+
+  .tl-tag {
+    display: inline-block;
+    background: var(--bk-cream);
+    color: var(--bk-orange);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 4px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  .camp-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  .camp-header {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .camp-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .camp-name { font-size: 13px; font-weight: 800; color: var(--text-dark); }
+  .camp-year { font-size: 10px; color: var(--bk-orange); font-weight: 700; }
+
+  .camp-body {
+    padding: 0 12px 10px;
+    font-size: 12px;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+
+  .camp-impact {
+    background: var(--bk-orange);
+    color: white;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--bk-orange);
+  }
+
+  .stat-card .num { font-size: 28px; font-weight: 900; color: var(--bk-orange); line-height: 1; }
+  .stat-card .label { font-size: 11px; color: var(--text-mid); margin-top: 5px; font-weight: 600; }
+
+  .insight-box {
+    background: linear-gradient(135deg, rgba(255,140,0,0.12), rgba(204,0,0,0.08));
+    border: 1px solid rgba(255,140,0,0.4);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 12px;
+  }
+
+  .insight-box .label { font-size: 10px; color: var(--bk-orange); font-weight: 800; letter-spacing: 1px; margin-bottom: 5px; }
+  .insight-box p { font-size: 13px; color: var(--text-dark); font-weight: 600; line-height: 1.5; }
+
+  .list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+
+  .list-num {
+    width: 24px;
+    height: 24px;
+    background: var(--bk-orange);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .list-content h4 { font-size: 12px; font-weight: 800; color: var(--text-dark); margin-bottom: 2px; }
+  .list-content p { font-size: 11px; color: var(--text-mid); }
+
+  .org-chart {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .org-title { font-size: 12px; font-weight: 800; color: var(--bk-orange); margin-bottom: 10px; letter-spacing: 1px; }
+
+  .org-box {
+    background: linear-gradient(135deg, #FF8C00, #CC4A00);
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--bk-orange), var(--bk-red));
+    transition: width 0.4s ease;
+    z-index: 200;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+    }
+    #prev { left: 8px; }
+    #next { right: 8px; }
+
+    .slide-header {
+      padding: 10px 16px;
+    }
+
+    .slide-title-bar {
+      padding: 10px 16px;
+    }
+
+    .slide-title-bar h2 {
+      font-size: 18px;
+    }
+
+    .slide-body {
+      padding: 16px;
+    }
+
+    .s-title-text { font-size: 32px; }
+    .s-title-sub { font-size: 14px; }
+    .s-title-crown { font-size: 50px; margin-bottom: 10px; }
+
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+
+    .card {
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .card h4 { font-size: 13px; }
+    .card p { font-size: 12px; }
+
+    .stat-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      padding: 12px;
+    }
+
+    .stat-card .num { font-size: 22px; }
+    .stat-card .label { font-size: 10px; }
+
+    .slide-counter {
+      font-size: 11px;
+      padding: 4px 10px;
+      bottom: 14px;
+      right: 14px;
+    }
+
+    .slide-dots {
+      bottom: 14px;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+      font-size: 16px;
+    }
+    #prev { left: 4px; }
+    #next { right: 4px; }
+
+    .slide-body {
+      padding: 12px;
+    }
+
+    .s-title-text { font-size: 26px; }
+    .s-title-sub { font-size: 12px; }
+    .s-title-crown { font-size: 40px; }
+
+    .slide-title-bar h2 { font-size: 16px; }
+
+    .card {
+      padding: 10px 12px;
+      border-left-width: 4px;
+      margin-bottom: 8px;
+    }
+
+    .card h4 { font-size: 12px; margin-bottom: 4px; }
+    .card p { font-size: 11px; }
+
+    .tl-item {
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tl-year { font-size: 11px; min-width: 45px; }
+    .tl-dot { width: 16px; height: 16px; border-width: 2px; }
+
+    .stat-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+      padding: 10px;
+    }
+
+    .stat-card .num { font-size: 20px; }
+
+    .camp-header { padding: 10px; }
+    .camp-icon { width: 32px; height: 32px; font-size: 16px; }
+    .camp-name { font-size: 12px; }
+    .camp-body { padding: 0 10px 8px; font-size: 11px; }
+    .camp-impact { padding: 5px 10px; font-size: 10px; }
+
+    .list-item {
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .list-num { width: 20px; height: 20px; font-size: 10px; }
+    .list-content h4 { font-size: 11px; }
+    .list-content p { font-size: 10px; }
+  }
+
+  .scrollbar::-webkit-scrollbar { width: 5px; }
+  .scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar::-webkit-scrollbar-thumb { background: rgba(255,140,0,0.3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<button class="nav-btn" id="prev" onclick="changeSlide(-1)">&#8592;</button>
+<button class="nav-btn" id="next" onclick="changeSlide(1)">&#8594;</button>
+<div class="slide-counter" id="slideCounter">1 / 10</div>
+<div class="slide-dots" id="slideDots"></div>
+
+<div class="slide-container">
+
+<!-- SLIDE 1 -->
+<div class="slide s-title active">
+  <div style="position:absolute;top:20px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;z-index:1;flex-wrap:wrap;padding:0 10px;">
+    <span style="background:var(--bk-orange);color:white;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;">Business Study Lab</span>
+  </div>
+  <div class="s-title-crown">🇯🇵</div>
+  <div class="s-title-text">バーガーキング<span>日本市場</span></div>
+  <div class="s-title-sub">2006年〜2026年の復活戦略</div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>📍 20年の軌跡</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2006年</div>
+        <div class="tl-content">
+          <span class="tl-tag">日本上陸</span>
+          <h4>リヴァンプ社が立ち上げ</h4>
+          <p>渋谷に第1号店。都市部中心展開予定。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2010年</div>
+        <div class="tl-content">
+          <span class="tl-tag">拡大期</span>
+          <h4>250店舗まで成長</h4>
+          <p>業績好調。次々と新規出店。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot red"></div>
+        <div class="tl-year">2011年</div>
+        <div class="tl-content">
+          <span class="tl-tag">危機</span>
+          <h4>経営危機に陥る</h4>
+          <p>採算不良。リヴァンプの経営悪化。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot red"></div>
+        <div class="tl-year">2012年</div>
+        <div class="tl-content">
+          <span class="tl-tag">転換</span>
+          <h4>ロッテが買収</h4>
+          <p>韓国系コングロマリットが経営権取得。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot green"></div>
+        <div class="tl-year">2019年</div>
+        <div class="tl-content">
+          <span class="tl-tag">松戸</span>
+          <h4>フラッグシップ開設</h4>
+          <p>Instagram映え重視の新型店舗。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot green"></div>
+        <div class="tl-year">2023年</div>
+        <div class="tl-content">
+          <span class="tl-tag">今</span>
+          <h4>SNS大活躍</h4>
+          <p>若年層に大人気。フォロワー100万超。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>💼 リヴァンプ vs ロッテ</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="grid-2">
+      <div class="org-chart">
+        <div class="org-title">Phase 1（2006-2012年）</div>
+        <div class="org-box">
+          <strong>リヴァンプ時代</strong><br/>
+          • アグレッシブ出店<br/>
+          • 都市型中心<br/>
+          • マーケ充実<br/>
+          → 結果：采算悪化
+        </div>
+      </div>
+      <div class="org-chart">
+        <div class="org-title">Phase 2（2012年〜）</div>
+        <div class="org-box" style="background:linear-gradient(135deg,#E74C3C,#C0392B);">
+          <strong>ロッテ時代</strong><br/>
+          • 採算重視<br/>
+          • 最適立地のみ<br/>
+          • SNS活用<br/>
+          → 結果：収益向上
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3>🏢 ロッテが買収した理由</h3>
+      <h4>戦略的なポートフォリオ管理</h4>
+      <p>
+        • ロッテリア（韓国式）とBK（米国式）の棲み分け<br/>
+        • マクドナルド対抗の複数ブランド戦略<br/>
+        • グローバルBKとのライセンス関係<br/>
+        • サプライチェーン効率化
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>📱 SNS時代のキャンペーン</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="grid-2">
+      <div class="camp-card">
+        <div class="camp-header">
+          <div style="font-size:22px;">📸</div>
+          <div>
+            <div class="camp-year">2018-2019年</div>
+            <div class="camp-name">松戸フラッグシップ</div>
+          </div>
+        </div>
+        <div class="camp-body">高デザイン性の新型店舗。Instagram映え重視。</div>
+        <div class="camp-impact">来店 +180%</div>
+      </div>
+
+      <div class="camp-card">
+        <div class="camp-header">
+          <div style="font-size:22px;">🎥</div>
+          <div>
+            <div class="camp-year">2019-2020年</div>
+            <div class="camp-name">TikTok挑戦</div>
+          </div>
+        </div>
+        <div class="camp-body">若年層向け短尺動画配信。楽しさ重視。</div>
+        <div class="camp-impact">150万フォロワー</div>
+      </div>
+
+      <div class="camp-card">
+        <div class="camp-header">
+          <div style="font-size:22px;">🍔</div>
+          <div>
+            <div class="camp-year">2021年</div>
+            <div class="camp-name">ゴジラワッパー</div>
+          </div>
+        </div>
+        <div class="camp-body">マック対抗の巨大ワッパー。SNS拡散。</div>
+        <div class="camp-impact">+450%</div>
+      </div>
+
+      <div class="camp-card">
+        <div class="camp-header">
+          <div style="font-size:22px;">💰</div>
+          <div>
+            <div class="camp-year">2023年</div>
+            <div class="camp-name">値上げ対抗</div>
+          </div>
+        </div>
+        <div class="camp-body">マック値上げ時に「変わらない」と告知。</div>
+        <div class="camp-impact">+35%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>⚔️ 『当てつけ』戦略</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="card">
+      <h3>グローバル版 vs 日本版</h3>
+      <h4>なぜ異なるのか</h4>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="card">
+        <h4>グローバル版（米国）</h4>
+        <p>
+          • 直接的・露骨<br/>
+          • McWhopper提案<br/>
+          • Burn That Ad<br/>
+          → 攻撃的
+        </p>
+      </div>
+
+      <div class="card">
+        <h4>日本版</h4>
+        <p>
+          • 間接的・ユーモア<br/>
+          • 値上げ時の当てつけ<br/>
+          • 自虐ユーモア<br/>
+          → 好感度高い
+        </p>
+      </div>
+    </div>
+
+    <div class="insight-box" style="margin-top:12px;">
+      <div class="label">KEY POINT</div>
+      <p>日本の消費者は直接批判を好まない。むしろ「正直さ」と「ユーモア」を評価。</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>📊 デジタル成長</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="num">180</div>
+        <div class="label">全国店舗数</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">100万+</div>
+        <div class="label">Instagram</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">150万+</div>
+        <div class="label">TikTok</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>📱 プラットフォーム別戦略</h3>
+      <p>
+        <strong>Instagram：</strong> 美しさ・希少性<br/>
+        <strong>TikTok：</strong> 楽しさ・カジュアル<br/>
+        <strong>X/Twitter：</strong> 会話・ユーモア
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>🏬 店舗立地戦略</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="grid-2">
+      <div class="card">
+        <h4>リヴァンプ時代の失敗</h4>
+        <p>
+          「どんな立地にも」<br/>
+          ↓<br/>
+          250店舗<br/>
+          ↓<br/>
+          採算悪化
+        </p>
+      </div>
+
+      <div class="card">
+        <h4>ロッテ時代の成功</h4>
+        <p>
+          「最高立地のみ」<br/>
+          ↓<br/>
+          180店舗<br/>
+          ↓<br/>
+          1店舗売上↑
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <h3>立地選定の基準</h3>
+      <p>
+        • 若年層の人口密度<br/>
+        • SNS投稿適性（映え度）<br/>
+        • マック等との棲み分け<br/>
+        • 家賃対売上比率
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>🏢 ロッテの経営方針</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="grid-2">
+      <div class="card">
+        <h4>独立性が高い領域</h4>
+        <p>
+          • マーケティング<br/>
+          • SNS戦略<br/>
+          • メニュー開発<br/>
+          • 店舗設計
+        </p>
+      </div>
+
+      <div class="card">
+        <h4>親会社の統制が強い領域</h4>
+        <p>
+          • 財務・予算<br/>
+          • グローバル規制<br/>
+          • QSC基準<br/>
+          • 調達戦略
+        </p>
+      </div>
+    </div>
+
+    <div class="insight-box" style="margin-top:12px;">
+      <div class="label">PARADOX</div>
+      <p>グローバルBKは$4億投資。日本BKはロッテ傘下で低投資・高創意で成功。</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar">
+    <h2>💡 5つの重要な洞察</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="list-item">
+      <div class="list-num">1</div>
+      <div class="list-content">
+        <h4>敗者の立場の逆転</h4>
+        <p>180店舗を「希少性＝プレミアム」に。</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">2</div>
+      <div class="list-content">
+        <h4>文化適応の重要性</h4>
+        <p>グローバル挑発は通じない。ユーモア＋正直さが有効。</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">3</div>
+      <div class="list-content">
+        <h4>低投資・高創意</h4>
+        <p>テク投資より「心」への投資。</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">4</div>
+      <div class="list-content">
+        <h4>オーナーシップの影響</h4>
+        <p>リヴァンプ→ロッテで経営哲学が根本転換。</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">5</div>
+      <div class="list-content">
+        <h4>SNS時代の設計</h4>
+        <p>来店から「投稿・シェア・話題化」まで全体設計。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide">
+  <div class="slide-header">
+    <span style="color:var(--bk-orange);font-weight:800;font-size:12px;letter-spacing:1px;">BUSINESS STUDY LAB</span>
+  </div>
+  <div class="slide-title-bar" style="background:linear-gradient(90deg,var(--bk-brown),var(--bk-red));">
+    <h2>💬 ディスカッションテーマ</h2>
+  </div>
+  <div class="slide-body scrollbar">
+    <div class="list-item">
+      <div class="list-num">Q1</div>
+      <div class="list-content">
+        <h4>グローバル vs 日本の投資差</h4>
+        <p>なぜ投資規模が異なるのか？</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">Q2</div>
+      <div class="list-content">
+        <h4>なぜリヴァンプ→ロッテ転換で成功した？</h4>
+        <p>地味な転換がなぜ機能したのか？</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">Q3</div>
+      <div class="list-content">
+        <h4>『当てつけ戦略』の限界</h4>
+        <p>メディア環境変化で有効性は変わるか？</p>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="list-num">Q4</div>
+      <div class="list-content">
+        <h4>他業界への応用</h4>
+        <p>飲食業全体で再現可能か？</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+
+  const dotsContainer = document.getElementById('slideDots');
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dotsContainer.appendChild(dot);
+  });
+
+  function updateUI() {
+    document.getElementById('slideCounter').textContent = `${current + 1} / ${totalSlides}`;
+    document.getElementById('progressBar').style.width = `${((current + 1) / totalSlides) * 100}%`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    document.getElementById('prev').style.opacity = current === 0 ? '0.3' : '1';
+    document.getElementById('next').style.opacity = current === totalSlides - 1 ? '0.3' : '1';
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= totalSlides) return;
+    slides[current].classList.remove('active');
+    current = idx;
+    slides[current].classList.add('active');
+    updateUI();
+  }
+
+  function changeSlide(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
